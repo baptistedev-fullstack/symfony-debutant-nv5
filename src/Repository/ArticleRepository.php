@@ -38,8 +38,9 @@ class ArticleRepository extends ServiceEntityRepository
             return null;
         }
 
-        // addSelect() charge catégorie et étiquettes avec les articles : sans lui, chaque article
-        // déclencherait des requêtes de plus (N+1). Le Paginator garde la limite sur les articles,
+        // addSelect() charge étiquettes et catégorie avec les articles : sans lui, chaque article
+        // déclencherait des requêtes de plus (N+1, surtout les étiquettes). La catégorie reste jointe
+        // pour que la méthode ne dépende pas du menu des filtres, qui charge déjà toutes les catégories. Le Paginator garde la limite sur les articles,
         // pas sur les lignes de la jointure.
         $query = $this->filtered($filter, $now)
             ->join('a.category', 'c')
@@ -70,7 +71,7 @@ class ArticleRepository extends ServiceEntityRepository
         if (null !== $filter->since) {
             $builder->andWhere('a.publishedAt >= :since')->setParameter('since', self::toUtc($filter->since), Types::DATETIME_IMMUTABLE);
         }
-        if ('' !== trim($filter->query)) {
+        if ('' !== mb_trim($filter->query)) {
             $words = array_filter(explode(' ', SearchText::normalize($filter->query)), static fn (string $word) => '' !== $word);
             if ([] === $words) {
                 // Ex. « !!! » : rien à chercher, on ne trouve donc rien plutôt que tout.

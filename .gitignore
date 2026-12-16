@@ -16,7 +16,6 @@
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 
-
 .DS_Store
 
 # Toujours en dernière ligne : ignore toutes les clés de déchiffrement.

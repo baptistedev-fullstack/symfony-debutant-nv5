@@ -42,6 +42,24 @@ final class QueryCountTest extends WebTestCase
         $this->assertLessThanOrEqual(6, $withTen);
     }
 
+    public function testMalformedSlugNeverReachesTheDatabase(): void
+    {
+        $this->createArticle('Un article');
+        // Requête à blanc : le noyau redémarre ensuite, et le profil ne contient plus les requêtes de la préparation.
+        $this->client->request('GET', '/');
+        $this->client->enableProfiler();
+
+        // Le slug mal formé est refusé par le résolveur de paramètres, avant toute requête.
+        $this->client->request('GET', '/?categorie=PHP');
+
+        $this->assertResponseStatusCodeSame(404);
+        $queries = array_merge(...array_values($this->client->getProfile()->getCollector('db')->getQueries()));
+        foreach ($queries as $query) {
+            $this->assertStringNotContainsStringIgnoringCase('FROM category', $query['sql']);
+            $this->assertStringNotContainsStringIgnoringCase('FROM article', $query['sql']);
+        }
+    }
+
     private function countQueries(): int
     {
         $this->client->enableProfiler();

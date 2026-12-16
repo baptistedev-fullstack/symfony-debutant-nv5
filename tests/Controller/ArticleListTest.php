@@ -5,8 +5,8 @@ namespace App\Tests\Controller;
 use App\Entity\Comment;
 use App\Tests\BlogTrait;
 use App\Tests\ResetDatabaseTrait;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Doctrine\ORM\EntityManagerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Clock\DatePoint;
@@ -128,6 +128,14 @@ final class ArticleListTest extends WebTestCase
         yield 'octet nul' => ['/?q=%00'];
         yield 'recherche en tableau' => ['/?q[]=a'];
         yield 'catégorie en tableau' => ['/?categorie[]=php'];
+        yield 'date zéro' => ['/?depuis=0'];
+        yield 'année 1' => ['/?depuis=0001-01-01'];
+        yield 'année 0' => ['/?depuis=0000-01-01'];
+        yield 'année 1999' => ['/?depuis=1999-12-31'];
+        yield 'catégorie en latin-1' => ['/?categorie=%E9'];
+        yield 'étiquette en latin-1' => ['/?etiquette=%E9'];
+        yield 'catégorie en majuscules' => ['/?categorie=PHP'];
+        yield 'catégorie trop longue' => ['/?categorie='.'a'.str_repeat('a', 60)];
     }
 
     #[DataProvider('unknownFilters')]
@@ -160,6 +168,51 @@ final class ArticleListTest extends WebTestCase
 
         $this->assertSelectorTextSame('[data-total]', '1 article');
         $this->assertSame(['Après minuit'], $this->titles());
+    }
+
+    public function testSinceFollowsSummerTimeInParis(): void
+    {
+        // En juillet, Paris est à UTC+2 : minuit à Paris = 22:00 UTC la veille.
+        $this->createArticle('Avant minuit', '2026-06-30 21:59 UTC');
+        $this->createArticle('Après minuit', '2026-06-30 22:00 UTC');
+
+        $this->get('/?depuis=2026-07-01');
+
+        $this->assertSame(['Après minuit'], $this->titles());
+    }
+
+    public function testNonBreakingSpaceSearchFiltersNothing(): void
+    {
+        $this->createArticle('Un');
+        $this->createArticle('Deux');
+
+        $this->get('/?q=%C2%A0');
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextSame('[data-total]', '2 articles');
+    }
+
+    public function testPaginationKeepsSeveralFiltersAndAnAwkwardQuery(): void
+    {
+        $php = $this->createCategory('PHP');
+        $docker = $this->createTag('Docker');
+        for ($i = 1; $i <= 11; ++$i) {
+            $this->createArticle('Café & thé + été '.$i, '2026-06-10 10:00 UTC', $php, [$docker]);
+        }
+        $this->createArticle('Café & thé + été autre catégorie', '2026-06-10 10:00 UTC', null, [$docker]);
+        $this->createArticle('Sans le mot', '2026-06-10 10:00 UTC', $php, [$docker]);
+
+        $this->get('/?'.http_build_query(['categorie' => 'php', 'etiquette' => 'docker', 'depuis' => '2026-01-01', 'q' => 'café & thé + été']));
+        $this->assertSelectorTextSame('[data-total]', '11 articles');
+        $href = $this->client->getCrawler()->filter('nav[aria-label="Pages"] a[rel="next"]')->attr('href');
+
+        $this->get($href);
+
+        $this->assertResponseIsSuccessful();
+        $this->assertSelectorTextContains('[data-page-summary]', 'Page 2 sur 2');
+        $this->assertSelectorTextSame('[data-total]', '11 articles');
+        $this->assertCount(1, $this->titles());
+        $this->assertSame('café & thé + été', $this->client->getCrawler()->selectButton('Filtrer')->form()['q']->getValue());
     }
 
     public function testPaginationKeepsTheFilters(): void
@@ -212,8 +265,7 @@ final class ArticleListTest extends WebTestCase
         $this->assertSame('php', $form['categorie']->getValue());
         $this->assertSame('docker', $form['etiquette']->getValue());
         $this->assertSame('2026-01-01', $form['depuis']->getValue());
-        $this->assertSelectorExists('a[href="/"]');
-        $this->assertSelectorTextContains('main', 'Tout afficher');
+        $this->assertSame('/', $crawler->selectLink('Tout afficher')->attr('href'));
     }
 
     public function testFilterOptionsAreSortedByName(): void
