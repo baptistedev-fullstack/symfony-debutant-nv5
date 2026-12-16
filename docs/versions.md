@@ -40,19 +40,19 @@ Les paquets Symfony n'ont pas tous le même numéro de correctif, par exemple `s
 | `doctrine/doctrine-bundle` | 3.4.2 | L'intégration de Doctrine dans Symfony : connexion, configuration, commandes `doctrine:*` |
 | `doctrine/doctrine-migrations-bundle` | 4.0.1 | Les migrations et les commandes `doctrine:migrations:*` |
 | `doctrine/orm` | 3.8.0 | L'ORM : entités, relations, `EntityManager`, dépôts, QueryBuilder et `Paginator` |
-| `symfony/asset` | v8.2.0 | La fonction `asset()`, qui donne l'URL de la feuille de style et du script |
+| `symfony/asset` | v8.2.2 | La fonction `asset()`, qui donne l'URL de la feuille de style et du script |
 | `symfony/clock` | v8.2.0 | L'horloge injectée, que les tests peuvent arrêter à une date choisie |
-| `symfony/console` | v8.2.1 | Les commandes `bin/console` |
-| `symfony/dotenv` | v8.2.1 | La lecture des fichiers `.env` |
+| `symfony/console` | v8.2.2 | Les commandes `bin/console` |
+| `symfony/dotenv` | v8.2.2 | La lecture des fichiers `.env` |
 | `symfony/flex` | v2.12.0 | Le plugin Composer qui applique les recettes |
-| `symfony/form` | v8.2.1 | Le formulaire des commentaires |
-| `symfony/framework-bundle` | v8.2.1 | Le cœur de Symfony : Kernel, contrôleurs, configuration |
+| `symfony/form` | v8.2.2 | Le formulaire des commentaires |
+| `symfony/framework-bundle` | v8.2.2 | Le cœur de Symfony : Kernel, contrôleurs, configuration |
 | `symfony/runtime` | v8.2.1 | Le démarrage de l'application depuis `public/index.php` |
 | `symfony/security-csrf` | v8.2.0 | Le jeton CSRF du formulaire des commentaires |
-| `symfony/string` | v8.2.1 | Les slugs, et la normalisation du texte de recherche |
+| `symfony/string` | v8.2.2 | Les slugs, et la normalisation du texte de recherche |
 | `symfony/twig-bundle` | v8.2.1 | L'intégration de Twig |
-| `symfony/validator` | v8.2.1 | Les contraintes `#[Assert\...]` de l'objet de saisie |
-| `symfony/yaml` | v8.2.1 | La lecture des fichiers YAML et `lint:yaml` |
+| `symfony/validator` | v8.2.2 | Les contraintes `#[Assert\...]` de l'objet de saisie |
+| `symfony/yaml` | v8.2.2 | La lecture des fichiers YAML et `lint:yaml` |
 
 `composer.json` exige aussi deux extensions de PHP, `ext-ctype` et `ext-iconv`, présentes dans l'image Docker. Les _property hooks_ demandent PHP 8.4, et la fonction écrite dans l'attribut `#[MapEntity]` PHP 8.5.
 
@@ -86,11 +86,11 @@ Un paquet est absent volontairement : `symfony/expression-language`. `#[MapEntit
 |---|---|---|
 | `doctrine/doctrine-fixtures-bundle` | 4.3.1 | Les données d'exemple et la commande `doctrine:fixtures:load`, qui **vide la base** avant de la remplir |
 | `phpunit/phpunit` | 13.5.3 | Le lancement des tests |
-| `symfony/browser-kit` | v8.2.1 | Le navigateur simulé des tests fonctionnels |
+| `symfony/browser-kit` | v8.2.2 | Le navigateur simulé des tests fonctionnels |
 | `symfony/css-selector` | v8.2.1 | Les sélecteurs CSS dans les assertions |
 | `symfony/maker-bundle` | 1.68.0 | Les commandes `make:*` qui génèrent du code |
 | `symfony/stopwatch` | v8.2.0 | La mesure des durées |
-| `symfony/web-profiler-bundle` | v8.2.1 | La barre de debug et le Profiler |
+| `symfony/web-profiler-bundle` | v8.2.2 | La barre de debug et le Profiler |
 
 Une installation avec `composer install --no-dev` n'en contient aucun.
 
