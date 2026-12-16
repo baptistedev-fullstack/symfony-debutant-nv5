@@ -53,14 +53,14 @@ La page 1 saute 0 article, la page 2 en saute 10. `ArticlePage::SIZE` vaut 10 et
 | 2 | A | Tests |
 | 3 | B | Débutant |
 
-Avec `LIMIT 2`, la base rendrait deux lignes, donc **un seul** article. Essayé avec les données d'exemple, la même requête limitée à 10 donne :
+Avec `LIMIT 2`, la base rendrait deux lignes, donc **un seul** article. Essayé avec les données d'exemple, la requête du site limitée à 10 lignes donne, pour la page 1 :
 
 | | Articles rendus |
 |---|---|
-| Sans `Paginator` | 8 |
+| Sans `Paginator` | 7 |
 | Avec `Paginator` | 10 |
 
-Le dernier article de la page risque aussi d'être coupé au milieu de ses étiquettes, et d'en montrer moins qu'il n'en a. Aucune erreur ne le signale.
+Le dernier article de la page risque aussi d'être coupé au milieu de ses étiquettes, et d'en montrer moins qu'il n'en a. Aucune erreur ne le signale. Deux contrôles s'en chargent : `testLimitCountsArticlesNotJoinedTags()` crée 11 articles de deux étiquettes et en attend 10 puis 1, et le script de la CI compte les articles affichés en page 1.
 
 ```php
 new Paginator($query, true)

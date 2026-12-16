@@ -9,6 +9,7 @@ use App\Repository\ArticleRepository;
 use App\Repository\CommentRepository;
 use App\Tests\BlogTrait;
 use App\Tests\ResetDatabaseTrait;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\DatePoint;
@@ -52,6 +53,27 @@ final class ArticleRepositoryTest extends KernelTestCase
         $sorted = $ids;
         rsort($sorted);
         $this->assertSame($sorted, $ids);
+    }
+
+    public function testLimitCountsArticlesNotJoinedTags(): void
+    {
+        $category = $this->createCategory('PHP');
+        $tags = [$this->createTag('Docker'), $this->createTag('Tests')];
+        for ($i = 1; $i <= 11; ++$i) {
+            $this->createArticle('Article '.$i, '2026-01-10 10:00 UTC', $category, $tags);
+        }
+        // Les articles doivent venir de la requête, pas de la mémoire de Doctrine.
+        static::getContainer()->get(EntityManagerInterface::class)->clear();
+
+        $first = $this->articles->findPage(new ArticleFilter(), 1, $this->now);
+        $second = $this->articles->findPage(new ArticleFilter(), 2, $this->now);
+
+        // La jointure donne 22 lignes. Sans le Paginator, LIMIT 10 ne garderait que 5 articles.
+        $this->assertCount(10, $first->articles);
+        $this->assertCount(1, $second->articles);
+        foreach ([...$first->articles, ...$second->articles] as $article) {
+            $this->assertCount(2, $article->getTags());
+        }
     }
 
     public function testNewestArticleComesFirst(): void

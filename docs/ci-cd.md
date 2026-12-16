@@ -215,7 +215,7 @@ Les tests de PHPUnit tournent sur SQLite, qui accepte presque tout. Ce script pa
 
 | Partie | Ce qui est envoyé | Ce qui est exigé |
 |---|---|---|
-| Textes des pages | `/`, `/?page=3`, `/?q=ete`, `/?q=ÉTÉ`, `/_error/404`, un filtre combiné | Le bon statut, et un texte précis comme `24 articles` |
+| Textes des pages | `/`, `/?page=3`, `/?q=ete`, `/?q=ÉTÉ`, `/_error/404`, un filtre combiné | Le bon statut, et un texte précis comme `24 articles`, et 10 articles affichés en page 1 |
 | Valeurs étranges | UTF-8 invalide, octet nul, date zéro, an 1, page au maximum d'un entier, slug de 171 caractères | 404 exactement |
 | Commentaires | Un commentaire valide, un avec un octet nul, un en UTF-8 invalide | 303 puis le commentaire affiché, et 422 pour les deux autres |
 

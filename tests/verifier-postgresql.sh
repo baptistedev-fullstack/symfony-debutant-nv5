@@ -73,6 +73,11 @@ requete "$dossier/corps" "$site/"
 grep -qE '(^|[^0-9])24 articles' "$dossier/corps" \
   || echec "total des articles publiés (/)" "attendu : « 24 articles » exactement" "reçu    : $(grep -oE '[0-9]+ articles' "$dossier/corps" | head -n 1)"
 echo "OK : total des articles publiés (/) -> 200, contient « 24 articles »"
+# Le total vient d'une autre requête : on compte aussi les articles affichés. Sans le Paginator,
+# la limite porterait sur les lignes de la jointure, et la page en montrerait moins de dix.
+affiches="$(grep -c '<h2><a href="/article/' "$dossier/corps")"
+[ "$affiches" = "10" ] || echec "articles affichés en page 1 (/)" "attendu : 10 articles" "reçu    : $affiches"
+echo "OK : articles affichés en page 1 (/) -> 10"
 verifier_texte "dernière page" "/?page=3" "Page 3 sur 3"
 # Le titre vient de la base : Twig écrit son apostrophe sous la forme &#039;.
 verifier_texte "recherche sans accent" "/?q=ete" "Préparer son projet avant l&#039;été"
