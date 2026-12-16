@@ -110,14 +110,19 @@ docker compose up -d --build --wait
 docker compose exec app php bin/console doctrine:migrations:migrate
 docker compose exec app php bin/console doctrine:fixtures:load
 docker compose exec app php bin/phpunit
-docker compose down -v
 ```
 
-`doctrine:fixtures:load` **vide la base** avant de la remplir ; répondez `yes` à sa question. `down -v` supprime la base. Le site répond sur <http://localhost:8080>. Quelques essais utiles :
+`doctrine:fixtures:load` **vide la base** avant de la remplir ; répondez `yes` à sa question. Le site répond sur <http://localhost:8080>. Quelques essais utiles :
 
 - Ouvrez la liste et lisez `6` dans la barre de debug, puis cliquez pour voir les requêtes.
-- Retirez la ligne `->addSelect('c', 't')` de `findPage()` et rechargez : le nombre monte. Lancez `php bin/phpunit tests/Controller/QueryCountTest.php`, puis remettez la ligne.
+- Retirez la ligne `->addSelect('c', 't')` de `findPage()` et rechargez : le nombre monte. Lancez `docker compose exec app php bin/phpunit tests/Controller/QueryCountTest.php`, puis remettez la ligne.
 - Comparez `/?categorie=inconnue`, `/?categorie=` et `/?page=99`.
 - Cherchez `ETE`, puis `!!!`.
 - Ouvrez `/article/un-article-programme`, puis cherchez cet article dans la base avec `psql`.
-- Envoyez un commentaire vide et regardez le statut 422 dans l'onglet réseau du navigateur.
+- Envoyez un commentaire fait d'une seule espace (le navigateur bloque un champ vide) et regardez le statut 422 dans l'onglet réseau du navigateur.
+
+Quand vous avez fini, arrêtez tout. `down -v` supprime aussi la base, donc vos commentaires :
+
+```bash
+docker compose down -v
+```
