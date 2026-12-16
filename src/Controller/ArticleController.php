@@ -26,7 +26,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 final class ArticleController extends AbstractController
 {
-    /** Slug vide ou en minuscules ASCII, chiffres et tirets, 60 caractères au plus (taille de la colonne). */
+    /** Slug vide ou en minuscules ASCII, chiffres et tirets, 60 caractères au plus (taille de la colonne) : écarte tôt les valeurs impossibles. */
     private const string SLUG_PATTERN = '/^[a-z0-9-]{0,60}$/D';
 
     #[Route('/', name: 'app_article_index', methods: ['GET'])]
@@ -39,8 +39,8 @@ final class ArticleController extends AbstractController
         ClockInterface $clock,
         #[MapQueryParameter(options: ['min_range' => 1])]
         int $page = 1,
-        // Pas d'argument entité pour les slugs : MapEntity envoie la valeur à la base avant toute validation
-        // (PostgreSQL refuse un UTF-8 invalide) et rend null pour un slug inconnu, comme une absence de filtre.
+        // Pas d'argument entité pour les slugs, cherchés en PHP parmi les menus chargés. Mesuré sur PostgreSQL avec MapEntity :
+        // ?categorie=%E9 donne une 500 (UTF-8 invalide) ; %00, « inconnue » et 0 donnent 200 sans filtre.
         #[MapQueryParameter('categorie', options: ['regexp' => self::SLUG_PATTERN])]
         string $categorySlug = '',
         #[MapQueryParameter('etiquette', options: ['regexp' => self::SLUG_PATTERN])]
@@ -87,8 +87,8 @@ final class ArticleController extends AbstractController
         ]);
     }
 
-    // Le slug est limité à ses caractères possibles et à la taille de la colonne (170) : un octet mal formé (%E9) donne 404 sans
-    // interroger la base, que PostgreSQL refuserait avec une erreur 500.
+    // Le routeur répond déjà 404 à un UTF-8 invalide ; l'exigence écarte seulement les slugs impossibles
+    // (caractères hors a-z, 0-9 et tiret, plus de 170 caractères, taille de la colonne).
     #[Route('/article/{slug}', name: 'app_article_show', requirements: ['slug' => '[a-z0-9-]{1,170}'], methods: ['GET', 'POST'])]
     public function show(
         Request $request,
