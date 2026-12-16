@@ -10,3 +10,11 @@
 /var/
 /vendor/
 ###< symfony/framework-bundle ###
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
+
+/config/secrets/**/*.decrypt.private.php
+.DS_Store
