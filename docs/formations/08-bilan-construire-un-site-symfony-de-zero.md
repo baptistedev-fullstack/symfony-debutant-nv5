@@ -44,10 +44,11 @@ Deux façons de lancer la console reviennent dans cette fiche :
 ```bash
 symfony new mon-site --version=8.2
 cd mon-site
+git branch -M main
 git switch -c feat/premiere-page
 ```
 
-Lancez ces commandes hors du dossier d'un autre projet. Vous obtenez un squelette minimal et un dépôt Git avec un premier commit. La branche évite de travailler sur `main`.
+Lancez ces commandes hors du dossier d'un autre projet. Vous obtenez un squelette minimal et un dépôt Git avec un premier commit. Selon son réglage, Git nomme la première branche `master` ou `main` : `git branch -M main` impose `main`, le nom qu'attend la suite. La seconde branche évite de travailler sur `main`.
 
 **Expliqué dans** : [Nv1, Composer et Flex](https://github.com/baptistedev-fullstack/symfony-debutant-nv1/blob/main/docs/formations/02-composer-et-flex.md) et [Nv1, Git](https://github.com/baptistedev-fullstack/symfony-debutant-nv1/blob/main/docs/formations/08-git.md#créer-une-branche).
 
