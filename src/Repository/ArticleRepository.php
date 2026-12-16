@@ -55,6 +55,24 @@ class ArticleRepository extends ServiceEntityRepository
         return new ArticlePage(array_values(iterator_to_array(new Paginator($query, true), false)), $page, $total);
     }
 
+    /**
+     * Un article programmé pour plus tard reste introuvable. Catégorie et étiquettes sont chargées
+     * avec lui : la page ne fait pas de requête de plus pour les afficher.
+     */
+    public function findPublishedBySlug(string $slug, \DateTimeImmutable $now): ?Article
+    {
+        return $this->createQueryBuilder('a')
+            ->join('a.category', 'c')
+            ->leftJoin('a.tags', 't')
+            ->addSelect('c', 't')
+            ->where('a.slug = :slug')
+            ->andWhere('a.publishedAt <= :now')
+            ->setParameter('slug', $slug)
+            ->setParameter('now', self::toUtc($now), Types::DATETIME_IMMUTABLE)
+            ->getQuery()
+            ->getOneOrNullResult();
+    }
+
     private function filtered(ArticleFilter $filter, \DateTimeImmutable $now): QueryBuilder
     {
         $builder = $this->createQueryBuilder('a')

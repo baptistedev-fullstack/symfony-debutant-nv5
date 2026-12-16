@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ article.title }} - Mini-blog{% endblock %}
+
+{% block body %}
+    <article>
+        <h1>{{ article.title }}</h1>
+        <p class="meta">
+            <time datetime="{{ article.publishedAt|date('Y-m-d', 'Europe/Paris') }}">{{ article.publishedAt|date('d/m/Y', 'Europe/Paris') }}</time>
+            · <a href="{{ path('app_article_index', {categorie: article.category.slug}) }}">{{ article.category.name }}</a>
+        </p>
+        {% if article.tags|length > 0 %}
+            <ul class="tags">
+                {% for tag in article.tags %}
+                    <li><a href="{{ path('app_article_index', {etiquette: tag.slug}) }}">{{ tag.name }}</a></li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+        {# nl2br échappe le texte avant d'ajouter les <br>. #}
+        <p>{{ article.content|nl2br }}</p>
+    </article>
+
+    <section id="commentaires" aria-labelledby="commentaires-titre">
+        {% set comment_count = article.comments|length %}
+        <h2 id="commentaires-titre">{{ comment_count }} commentaire{{ comment_count > 1 ? 's' }}</h2>
+
+        {% for comment in article.comments %}
+            <div class="comment">
+                <p class="meta">
+                    <strong class="comment-author">{{ comment.author }}</strong>
+                    · <time datetime="{{ comment.createdAt|date('Y-m-d\\TH:i:sP', 'Europe/Paris') }}">{{ comment.createdAt|date('d/m/Y à H:i', 'Europe/Paris') }}</time>
+                </p>
+                <p>{{ comment.content|nl2br }}</p>
+            </div>
+        {% else %}
+            <p>Aucun commentaire pour l'instant.</p>
+        {% endfor %}
+
+        <h3>Laisser un commentaire</h3>
+        {{ form_start(form) }}
+            {{ form_widget(form) }}
+            <button type="submit">Publier</button>
+        {{ form_end(form) }}
+    </section>
+{% endblock %}

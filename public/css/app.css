@@ -168,3 +168,14 @@ article h2 {
     color: #fff;
     text-decoration: none;
 }
+
+/* Page d'un article et commentaires */
+.comment {
+    margin: 0 0 1rem;
+    padding: 0.5rem 1rem;
+    border-left: 4px solid #ccc;
+}
+
+.comment p {
+    margin: 0.25rem 0;
+}

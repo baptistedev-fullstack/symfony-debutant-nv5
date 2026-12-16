@@ -10,6 +10,7 @@
         {% endblock %}
 
         {% block javascripts %}
+            <script src="{{ asset('js/single-submit.js') }}" defer></script>
         {% endblock %}
 
         {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}

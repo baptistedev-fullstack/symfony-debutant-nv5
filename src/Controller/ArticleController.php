@@ -3,14 +3,21 @@
 namespace App\Controller;
 
 use App\Blog\ArticleFilter;
+use App\Blog\CommentData;
+use App\Entity\Article;
 use App\Entity\Category;
+use App\Entity\Comment;
 use App\Entity\Tag;
+use App\Form\CommentType;
 use App\Repository\ArticleRepository;
 use App\Repository\CategoryRepository;
 use App\Repository\CommentRepository;
 use App\Repository\TagRepository;
+use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Symfony\Bridge\Doctrine\Attribute\MapEntity;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Clock\DatePoint;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapDateTime;
@@ -78,6 +85,43 @@ final class ArticleController extends AbstractController
                 'q' => $query,
             ], static fn (?string $value) => null !== $value && '' !== $value),
         ]);
+    }
+
+    // Le slug est limité à ses caractères possibles : un octet mal formé (%E9) donne 404 sans
+    // interroger la base, que PostgreSQL refuserait avec une erreur 500.
+    #[Route('/article/{slug}', name: 'app_article_show', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET', 'POST'])]
+    public function show(
+        Request $request,
+        EntityManagerInterface $manager,
+        ClockInterface $clock,
+        // Passe par le dépôt : un article programmé pour plus tard est introuvable, en lecture comme en commentaire.
+        // L'expression ne reçoit que la requête et le dépôt : DatePoint suit la même horloge que ClockInterface.
+        #[MapEntity(expr: static function (Request $request, ArticleRepository $articles): ?Article {
+            return $articles->findPublishedBySlug($request->attributes->getString('slug'), new DatePoint());
+        })]
+        Article $article,
+    ): Response {
+        $form = $this->createForm(CommentType::class, new CommentData());
+        $form->handleRequest($request);
+        // Un POST sans formulaire n'est pas « soumis » pour Symfony : on le traite comme un envoi vide (422).
+        if ($request->isMethod('POST') && !$form->isSubmitted()) {
+            $form->submit(null);
+        }
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            /** @var CommentData $data */
+            $data = $form->getData();
+            $manager->persist(new Comment($article, (string) $data->author, (string) $data->content, DatePoint::createFromInterface($clock->now())));
+            $manager->flush();
+            $this->addFlash('success', 'Votre commentaire est publié.');
+
+            return $this->redirectToRoute('app_article_show', ['slug' => $article->getSlug(), '_fragment' => 'commentaires'], Response::HTTP_SEE_OTHER);
+        }
+
+        return $this->render('article/show.html.twig', [
+            'article' => $article,
+            'form' => $form,
+        ], new Response(status: $form->isSubmitted() ? Response::HTTP_UNPROCESSABLE_ENTITY : Response::HTTP_OK));
     }
 
     /**

@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Page introuvable - Mini-blog{% endblock %}
+
+{% block body %}
+    <h1>Cette page n'existe pas.</h1>
+    <p><a href="{{ path('app_article_index') }}">Retour à la liste des articles</a></p>
+{% endblock %}
