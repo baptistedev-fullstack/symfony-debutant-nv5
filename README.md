@@ -85,7 +85,7 @@ Elles sont assumées à ce niveau :
 - Tous les commentaires d'un article sont affichés d'un coup, sans pagination.
 - La recherche porte sur le titre et le résumé seulement, et trouve aussi des morceaux de mots. Voir [la fiche 6](docs/formations/06-recherche-slug-et-dates.md#les-limites-de-like).
 - La pagination affiche tous les numéros de page. Elle convient à quelques dizaines de pages, pas à des milliers. Voir [la fiche 4](docs/formations/04-pagination.md#le-coût-des-pages-lointaines).
-- Les dates affichées ne sont justes que si PHP utilise le fuseau UTC par défaut, ce qui est le cas dans l'image Docker. Voir [la fiche 6](docs/formations/06-recherche-slug-et-dates.md#ce-dont-laffichage-dépend-encore).
+- Les dates sont affichées à l'heure de Paris pour tout le monde, où que soit le visiteur. Voir [la fiche 6](docs/formations/06-recherche-slug-et-dates.md#un-jour-à-paris-un-instant-en-utc).
 - Les tests tournent sur SQLite, pas sur PostgreSQL : la migration et les valeurs que PostgreSQL refuse sont vérifiées par la CI seulement.
 
 ## Documentation

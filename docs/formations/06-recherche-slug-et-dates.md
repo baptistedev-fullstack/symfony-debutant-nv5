@@ -21,8 +21,9 @@ On pourrait traiter ces écarts à chaque comparaison. Il est plus sûr de chois
 - [src/Entity/Article.php](../../src/Entity/Article.php) : le constructeur, qui convertit la date et calcule `searchText`.
 - [src/Search/SearchText.php](../../src/Search/SearchText.php) : la normalisation du texte.
 - [src/Repository/ArticleRepository.php](../../src/Repository/ArticleRepository.php) : la recherche mot par mot, et `toUtc()`.
+- [src/Kernel.php](../../src/Kernel.php) : `boot()`, qui fixe le fuseau de PHP.
 - [src/DataFixtures/AppFixtures.php](../../src/DataFixtures/AppFixtures.php) : la création des slugs.
-- [tests/Search/SearchTextTest.php](../../tests/Search/SearchTextTest.php) et [tests/Entity/ArticleTest.php](../../tests/Entity/ArticleTest.php) : les règles.
+- [tests/Search/SearchTextTest.php](../../tests/Search/SearchTextTest.php), [tests/Entity/ArticleTest.php](../../tests/Entity/ArticleTest.php) et [tests/KernelTest.php](../../tests/KernelTest.php) : les règles.
 
 ## Comment lire ce code
 
@@ -131,25 +132,30 @@ $since = $day ? new \DateTimeImmutable($day->format('Y-m-d'), new \DateTimeZone(
 
 À l'affichage, le template fait le chemin inverse : `article.publishedAt|date('d/m/Y', 'Europe/Paris')`.
 
-### Ce dont l'affichage dépend encore
+### À la relecture, le fuseau de PHP
 
-Il reste une condition cachée. Quand Doctrine **relit** la colonne, elle ne contient pas de fuseau : il prend celui de PHP par défaut. Le projet suppose que c'est UTC.
+Il reste un piège. Quand Doctrine **relit** la colonne, elle ne contient pas de fuseau : il prend celui de PHP par défaut. Or ce réglage vient du `php.ini`, et change d'une machine à l'autre. L'image Docker n'a pas de `php.ini`, donc PHP y utilise UTC. Un poste de travail peut très bien être réglé sur `Europe/Paris`.
 
-C'est le cas dans l'image Docker, qui n'a pas de `php.ini` et donc le réglage d'origine de PHP. Ce n'est garanti nulle part dans le code. L'essai a été fait en lançant les tests avec un autre fuseau :
+Le projet ne compte pas sur ce réglage. [Kernel](../../src/Kernel.php) le fixe au démarrage de l'application, avant toute lecture de la base :
+
+```php
+public function boot(): void
+{
+    date_default_timezone_set('UTC');
+
+    parent::boot();
+}
+```
+
+`boot()` sert aux pages, aux commandes et aux tests qui démarrent l'application : la règle vaut donc partout. Les dates affichées n'en souffrent pas, puisque les templates nomment `Europe/Paris` eux-mêmes.
+
+`testDatesAreReadInUtcWhateverThePhpTimezone()` choisit exprès un autre fuseau, celui de New York, démarre le Kernel, puis relit un article. Toute la suite passe aussi avec un autre réglage :
 
 ```bash
 php -d date.timezone=Europe/Paris bin/phpunit
 ```
 
-Deux tests échouent, sur des dates **affichées** : une heure écrite `00:00` apparaît comme `23:00` la veille. Les filtres, l'ordre et les articles programmés restent justes, parce qu'ils comparent des valeurs converties par le code.
-
-Pour vérifier une installation :
-
-```bash
-php -r 'echo date_default_timezone_get(), "\n";'
-```
-
-La réponse doit être `UTC`. Si ce n'est pas le cas, réglez `date.timezone = UTC` dans le `php.ini` de cette machine.
+Sans la ligne de `boot()`, cette commande fait échouer quatre tests, sur des dates **relues ou affichées** : une heure écrite `00:00` apparaît comme `23:00` la veille. Les filtres, l'ordre et les articles programmés restent justes même alors, parce qu'ils comparent des valeurs converties par le code.
 
 ### Les articles programmés
 
@@ -188,5 +194,5 @@ Confirme que `SluggerInterface` peut être injecté.
 - Normalisez une fois, à l'entrée, avec la même fonction des deux côtés de la comparaison.
 - SQLite et PostgreSQL ne comparent pas les textes de la même façon : ne vous fiez pas aux seuls tests.
 - `LIKE '%mot%'` trouve des morceaux de mots et parcourt toute la table.
-- Enregistrez en UTC, affichez dans le fuseau du lecteur, et vérifiez le fuseau de PHP.
+- Enregistrez en UTC, affichez dans le fuseau du lecteur, et fixez le fuseau de PHP dans le code au lieu de compter sur le `php.ini`.
 - Un article programmé n'est qu'une condition sur la date, à ne jamais oublier.

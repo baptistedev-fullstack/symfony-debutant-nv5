@@ -109,7 +109,7 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 
 | Fichier | Rôle | Origine |
 |---|---|---|
-| [Kernel.php](../src/Kernel.php) | Le cœur de l'application | Recette |
+| [Kernel.php](../src/Kernel.php) | Le cœur de l'application. Fixe le fuseau de PHP à UTC | Recette, puis complété |
 | [Controller/ArticleController.php](../src/Controller/ArticleController.php) | La liste, la page d'un article et l'envoi d'un commentaire | `make:controller`, puis réécrit |
 | [Entity/Article.php](../src/Entity/Article.php) | L'article et ses trois relations | `make:entity`, puis réécrit |
 | [Entity/Category.php](../src/Entity/Category.php) | La catégorie | `make:entity`, puis réécrit |
@@ -150,6 +150,7 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 | [ResetDatabaseTrait.php](../tests/ResetDatabaseTrait.php) | La remise à zéro du schéma avant chaque test | Repris de Debutant-Nv3 |
 | [BlogTrait.php](../tests/BlogTrait.php) | La création d'articles, de catégories et d'étiquettes pour les tests | Écrit |
 | [verifier-postgresql.sh](../tests/verifier-postgresql.sh) | Les contrôles du site contre PostgreSQL. PHPUnit ne le lance pas | Écrit |
+| [KernelTest.php](../tests/KernelTest.php) | Les dates relues en UTC, quel que soit le fuseau de PHP | Écrit |
 | [Config/DatabaseConfigTest.php](../tests/Config/DatabaseConfigTest.php) | Le garde-fou : SQLite en test, `serverVersion` égal à l'image | Repris de Debutant-Nv3 |
 | [Controller/ArticleListTest.php](../tests/Controller/ArticleListTest.php) | La liste, les filtres et les liens de pagination | Écrit |
 | [Controller/ArticleShowTest.php](../tests/Controller/ArticleShowTest.php) | La page d'un article et l'envoi d'un commentaire | Écrit |

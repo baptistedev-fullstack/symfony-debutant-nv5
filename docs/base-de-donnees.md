@@ -99,7 +99,7 @@ La clé primaire est le couple des deux colonnes. Cette table correspond à la c
 - **Une clé étrangère n'a pas de propriété à son nom.** `category_id` en base devient l'objet `$category` en PHP, voir [la fiche 1](formations/01-relations-entre-entites.md).
 - **Les suppressions en cascade.** Supprimer un article supprime ses lignes de `comment` et de `article_tag`. Supprimer une étiquette supprime ses liens, pas les articles. Supprimer une catégorie encore utilisée est refusé.
 - **Les index.** Chaque valeur unique a le sien, chaque clé étrangère aussi, et `published_at` en a un pour trier la liste. Les noms `UNIQ_...`, `IDX_...` et `FK_...` sont calculés par Doctrine.
-- **`TIMESTAMP(0) WITHOUT TIME ZONE`** garde la seconde, sans fuseau. Le code convertit en UTC avant d'écrire. À la relecture, Doctrine utilise le fuseau de PHP, que le projet suppose être UTC, voir [la fiche 6](formations/06-recherche-slug-et-dates.md#ce-dont-laffichage-dépend-encore).
+- **`TIMESTAMP(0) WITHOUT TIME ZONE`** garde la seconde, sans fuseau. Le code convertit en UTC avant d'écrire. À la relecture, Doctrine utilise le fuseau de PHP, que [Kernel.php](../src/Kernel.php) fixe à UTC, voir [la fiche 6](formations/06-recherche-slug-et-dates.md#à-la-relecture-le-fuseau-de-php).
 
 Le passage d'une classe à une table est expliqué dans [la fiche sur l'ORM](https://github.com/baptistedev-fullstack/symfony-debutant-nv3/blob/main/docs/formations/01-orm-et-entites.md) et [celle sur les migrations](https://github.com/baptistedev-fullstack/symfony-debutant-nv3/blob/main/docs/formations/03-migrations.md) de Debutant-Nv3.
 
