@@ -2,7 +2,7 @@
 
 ## Ce que c'est
 
-Les **fixtures** sont des données d'exemple écrites en PHP, qu'une commande charge dans la base. Ici : 3 catégories, 6 étiquettes, 25 articles et 54 commentaires.
+Les **fixtures** sont des données d'exemple écrites en PHP, qu'une commande charge dans la base. Ici : 3 catégories, 6 étiquettes, 25 articles et 52 commentaires.
 
 > **Attention : `doctrine:fixtures:load` vide la base avant de la remplir.** Toutes les lignes de toutes les entités sont supprimées, y compris les commentaires que vous avez écrits depuis le site. Ne lancez cette commande que sur une base dont vous pouvez tout perdre.
 
@@ -74,8 +74,8 @@ C'est une bonne protection, mais elle dépend de `APP_ENV`. Une machine de déve
 Des outils fabriquent des noms et des textes au hasard. Ce projet écrit les siens à la main, et même le nombre de commentaires est décidé d'avance :
 
 ```php
-/** Nombre de commentaires par article, répété dans l'ordre : aucun hasard, de 0 à 5. */
-private const COMMENT_COUNTS = [2, 0, 5, 1, 3, 0, 4, 2, 1, 5, 0, 3];
+/** Nombre de commentaires de chaque article, dans l'ordre : aucun hasard, de 0 à 5. Le dernier, programmé, n'en a pas. */
+private const COMMENT_COUNTS = [2, 0, 5, 1, 3, 0, 4, 2, 1, 5, 0, 3, 2, 0, 5, 1, 3, 0, 4, 2, 1, 5, 0, 3, 0];
 ```
 
 | | Données fixes | Données au hasard |
@@ -92,7 +92,7 @@ private const COMMENT_COUNTS = [2, 0, 5, 1, 3, 0, 4, 2, 1, 5, 0, 3];
 | Donnée | Ce qu'elle permet de voir |
 |---|---|
 | 24 articles publiés | Trois pages : 10, 10 et 4 |
-| `Un article programmé`, au 1er janvier 2035 | Le 25e article, en base mais introuvable sur le site |
+| `Un article programmé`, au 1er janvier 2035 | Le 25e article, en base mais introuvable sur le site, donc sans commentaire |
 | `Préparer son projet avant l'été` | La recherche sans accent |
 | Des articles sans commentaire ou sans étiquette | L'affichage quand une collection est vide |
 

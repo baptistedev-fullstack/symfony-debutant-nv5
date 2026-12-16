@@ -30,8 +30,8 @@ class AppFixtures extends Fixture
         'Un peu dense à la première lecture, mais très complet.',
     ];
 
-    /** Nombre de commentaires par article, répété dans l'ordre : aucun hasard, de 0 à 5. */
-    private const COMMENT_COUNTS = [2, 0, 5, 1, 3, 0, 4, 2, 1, 5, 0, 3];
+    /** Nombre de commentaires de chaque article, dans l'ordre : aucun hasard, de 0 à 5. Le dernier, programmé, n'en a pas. */
+    private const COMMENT_COUNTS = [2, 0, 5, 1, 3, 0, 4, 2, 1, 5, 0, 3, 2, 0, 5, 1, 3, 0, 4, 2, 1, 5, 0, 3, 0];
 
     public function __construct(private readonly SluggerInterface $slugger)
     {
@@ -65,8 +65,7 @@ class AppFixtures extends Fixture
             }
             $manager->persist($article);
 
-            $count = self::COMMENT_COUNTS[$index % count(self::COMMENT_COUNTS)];
-            for ($i = 0; $i < $count; ++$i) {
+            for ($i = 0; $i < self::COMMENT_COUNTS[$index]; ++$i) {
                 $manager->persist(new Comment(
                     $article,
                     self::AUTHORS[($index + $i) % count(self::AUTHORS)],
@@ -106,7 +105,8 @@ class AppFixtures extends Fixture
                 'Types de paramètres, types de retour, types nullables et unions : comment le typage rend le code PHP plus lisible et évite des bogues.',
                 'PHP', ['Débutant', 'Tests'], '2026-01-12 09:00',
                 [
-                    'Déclarer le type d\'un paramètre et d\'un retour, c\'est écrire un contrat. Si quelqu\'un passe une chaîne à une fonction qui attend un entier, PHP lève une erreur claire au lieu de continuer avec une valeur douteuse.',
+                    'Déclarer le type d\'un paramètre et d\'un retour, c\'est écrire un contrat. Si une fonction attend un entier et reçoit « abc », PHP lève une TypeError au lieu de continuer avec une valeur douteuse.',
+                    'Par défaut, PHP convertit pourtant sans rien dire ce qui ressemble à un entier : la chaîne « 5 » devient 5. Pour la refuser aussi, écrivez declare(strict_types=1) en tête du fichier qui appelle la fonction.',
                     'Le type nullable, noté avec un point d\'interrogation, dit qu\'une valeur peut être absente. Le type union, comme int|string, accepte plusieurs formes. Utilisez-les avec parcimonie : plus un type est précis, plus il vous protège.',
                 ],
             ],
@@ -117,7 +117,7 @@ class AppFixtures extends Fixture
                 [
                     'Avant PHP 8.1, on stockait un statut dans une constante ou, pire, dans un entier dont personne ne se souvenait de la signification. Une énumération donne un nom et un type à chaque valeur possible.',
                     'Une énumération peut être « adossée » à une chaîne ou à un entier, ce qui permet de la stocker en base avec Doctrine ou de l\'utiliser dans un champ de formulaire Symfony.',
-                    'Vous pouvez aussi lui ajouter des méthodes, par exemple un libellé en français. Le code qui l\'utilise reste simple et l\'éditeur vérifie que vous couvrez tous les cas.',
+                    'Vous pouvez aussi lui ajouter des méthodes, par exemple un libellé en français. Le code qui l\'utilise reste simple et une expression match sans cas par défaut lève une erreur si elle reçoit une valeur que vous avez oubliée.',
                 ],
             ],
             [
@@ -126,7 +126,7 @@ class AppFixtures extends Fixture
                 'PHP', ['Doctrine'], '2026-01-26 14:00',
                 [
                     'Un attribut s\'écrit entre #[ et ], juste au-dessus d\'une classe, d\'une méthode ou d\'une propriété. Il ne change pas le comportement du code par lui-même : il décrit ce que le code représente.',
-                    'Symfony lit ces attributs par réflexion. Un attribut Route associe une adresse à un contrôleur, un attribut Column décrit une colonne de base de données. Tout reste au même endroit, sans fichier de configuration à côté.',
+                    'Symfony et Doctrine lisent ces attributs par réflexion. Un attribut Route associe une adresse à un contrôleur, un attribut Column décrit une colonne de base de données. Tout reste au même endroit, sans fichier de configuration à côté.',
                 ],
             ],
             [
@@ -173,9 +173,9 @@ class AppFixtures extends Fixture
                 'Une entité Doctrine est une classe PHP liée à une table. Création avec make:entity, choix des types de colonnes et mise en place des contraintes d\'unicité.',
                 'Symfony', ['Doctrine', 'Débutant'], '2026-03-02 09:10',
                 [
-                    'Chaque propriété d\'une entité correspond à une colonne. L\'attribut Column précise le type et la longueur : une chaîne de 150 caractères, un texte long, une date. Une clé primaire générée par la base identifie chaque ligne.',
+                    'Une propriété marquée de l\'attribut Column correspond à une colonne. L\'attribut précise le type et la longueur : une chaîne de 150 caractères, un texte long, une date. Une clé primaire générée par la base identifie chaque ligne.',
                     'Ajoutez unique: true sur une colonne pour que la base refuse les doublons, par exemple pour un identifiant d\'URL. Cette garantie vaut mieux qu\'une simple vérification en PHP, qui peut être contournée par deux requêtes simultanées.',
-                    'Évitez les accesseurs inutiles. Une entité sans setter, créée par son constructeur, ne peut jamais être dans un état incohérent.',
+                    'Évitez les accesseurs inutiles. Une entité sans setter, créée par son constructeur, ne peut pas exister à moitié remplie.',
                 ],
             ],
             [
@@ -195,7 +195,7 @@ class AppFixtures extends Fixture
                     'Dans une relation ManyToOne, la clé étrangère est stockée du côté « plusieurs » : la table article contient l\'identifiant de sa catégorie. Le côté inverse, OneToMany, n\'ajoute aucune colonne : il sert seulement à lire la collection.',
                     'Une relation ManyToMany passe par une table de jointure que Doctrine crée seul, comme article_tag. Vous n\'avez pas à la mapper vous-même.',
                     'Ne déclarez le côté inverse que si vous en avez besoin. Chaque relation bidirectionnelle est un second endroit à garder synchronisé.',
-                    'Enfin, pensez à l\'ordre : un attribut OrderBy sur la collection garantit un affichage stable à chaque chargement.',
+                    'Enfin, pensez à l\'ordre : un attribut OrderBy sur la collection la trie à chaque chargement. Terminez par l\'identifiant, pour départager deux lignes de même date.',
                 ],
             ],
             [
@@ -214,7 +214,7 @@ class AppFixtures extends Fixture
                 'Symfony', ['Formulaires', 'Sécurité'], '2026-03-30 14:10',
                 [
                     'Ne faites jamais confiance à ce que le navigateur envoie. Le composant Validator vérifie chaque donnée selon des contraintes que vous déclarez avec des attributs sur la classe.',
-                    'Les messages d\'erreur sont personnalisables avec l\'option message. Écrivez-les pour la personne qui remplit le formulaire : dites ce qu\'il faut corriger, pas ce qui a échoué techniquement.',
+                    'Les messages d\'erreur sont personnalisables, avec l\'option message ou, pour Length, minMessage et maxMessage. Écrivez-les pour la personne qui remplit le formulaire : dites ce qu\'il faut corriger, pas ce qui a échoué techniquement.',
                 ],
             ],
             [
@@ -222,9 +222,10 @@ class AppFixtures extends Fixture
                 'Une attaque CSRF pousse un visiteur connecté à envoyer une requête à son insu. Le jeton CSRF de Symfony l\'en empêche, à condition de bien l\'utiliser.',
                 'Symfony', ['Sécurité', 'Formulaires', 'Tests'], '2026-04-06 10:30',
                 [
-                    'Le principe est simple : chaque formulaire contient un jeton secret, lié à la session, que le serveur vérifie à la réception. Un site tiers ne peut pas le deviner, donc il ne peut pas forger une requête valide.',
-                    'Symfony l\'ajoute automatiquement aux formulaires du composant Form. Pour une simple suppression par lien ou bouton, générez le jeton avec csrf_token() et contrôlez-le avec isCsrfTokenValid().',
-                    'Dans vos tests fonctionnels, récupérez le jeton depuis la page affichée au lieu de désactiver la protection : vous testez ainsi le comportement réel.',
+                    'La méthode classique place dans chaque formulaire un jeton secret, enregistré dans la session, que le serveur compare à la réception. Un site tiers ne peut pas le deviner, donc il ne peut pas forger une requête valide.',
+                    'Ce blog utilise l\'autre méthode de Symfony, la protection sans état. Elle n\'a pas besoin de session : le serveur vérifie que l\'envoi vient bien du site, grâce aux en-têtes que le navigateur ajoute, comme Origin ou Referer. Le champ caché du formulaire ne contient alors aucun secret.',
+                    'Le composant Form s\'en occupe seul. Pour un bouton de suppression écrit à la main, utilisez un petit formulaire en POST, jamais un lien : placez-y csrf_token() et contrôlez l\'envoi avec isCsrfTokenValid().',
+                    'Dans vos tests fonctionnels, envoyez le formulaire depuis la page affichée au lieu de désactiver la protection : vous testez ainsi le comportement réel.',
                 ],
             ],
             [
@@ -310,7 +311,7 @@ class AppFixtures extends Fixture
                 'Symfony', ['Doctrine'], '2026-06-15 10:25',
                 [
                     'Une page ne doit lire que ce qu\'elle affiche. On limite le nombre de lignes et on décale le point de départ selon le numéro de page, avec un tri stable pour que deux pages ne se chevauchent pas.',
-                    'Dès qu\'une requête joint une collection, comme les étiquettes d\'un article, la limite s\'applique aux lignes et non aux articles. Le Paginator de Doctrine corrige ce défaut en comptant les articles eux-mêmes.',
+                    'Dès qu\'une requête joint une collection, comme les étiquettes d\'un article, la limite s\'applique aux lignes et non aux articles. Le Paginator de Doctrine corrige ce défaut : il cherche d\'abord les identifiants des articles de la page, puis charge ces articles.',
                     'Refusez les numéros de page invalides avec une erreur 404 plutôt que d\'afficher une page vide.',
                 ],
             ],
@@ -319,8 +320,8 @@ class AppFixtures extends Fixture
                 'La barre de débogage compte les requêtes SQL de chaque page. Repérer le problème des « N+1 requêtes » et le corriger par une jointure.',
                 'Symfony', ['Doctrine', 'Tests'], '2026-06-30 16:00',
                 [
-                    'Le problème N+1 survient quand une boucle déclenche une requête par élément : une pour la liste, puis une pour la catégorie de chaque article. Avec dix articles, cela fait déjà onze requêtes.',
-                    'Le profileur indique le nombre exact de requêtes et leur durée. Une jointure avec addSelect() charge tout en une fois.',
+                    'Le problème N+1 survient quand une boucle déclenche une requête par élément : une pour la liste, puis une pour les étiquettes de chaque article. La première version de la liste de ce blog le faisait pour les étiquettes et pour les commentaires : 9 requêtes avec 2 articles, 25 avec 10.',
+                    'Le profileur indique le nombre exact de requêtes et leur durée. Une jointure avec addSelect() charge les étiquettes en même temps que les articles, et une requête groupée compte les commentaires de toute la page.',
                     'Mieux encore, comptez les requêtes dans un test : si quelqu\'un retire la jointure, le test échoue au lieu de laisser la page ralentir en silence.',
                 ],
             ],

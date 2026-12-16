@@ -143,7 +143,7 @@ Que deviennent les commentaires d'un article supprimé ? Deux mécanismes y rép
 | `cascade: ['remove']` dans `Article` | Doctrine, en PHP | Sur `$manager->remove($article)` puis `flush()` |
 | `onDelete: 'CASCADE'` dans `Comment` | La base | Sur tout `DELETE` de l'article, même hors de Symfony |
 
-Le second suffirait sur PostgreSQL. Essayé dans `psql`, un simple `DELETE` de l'article publié le plus récent a fait passer la table `comment` de 54 à 51 lignes et `article_tag` de 37 à 35, sans toucher aux 6 étiquettes.
+Le second suffirait sur PostgreSQL. Essayé dans `psql`, un simple `DELETE` de l'article publié le plus récent a fait passer la table `comment` de 52 à 49 lignes et `article_tag` de 37 à 35, sans toucher aux 6 étiquettes.
 
 Le premier existe à cause des tests. SQLite connaît les clés étrangères mais **ne les applique pas** par défaut : pendant les tests, `PRAGMA foreign_keys` vaut `0`. Sans `cascade: ['remove']`, les commentaires d'un article supprimé resteraient dans la base de test. Le prix : Doctrine charge les commentaires avant de les supprimer.
 

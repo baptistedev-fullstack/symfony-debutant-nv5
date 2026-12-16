@@ -131,7 +131,7 @@ docker compose exec app php bin/console doctrine:migrations:migrate
 docker compose exec app php bin/console doctrine:fixtures:load
 ```
 
-**La seconde commande vide la base**, commentaires compris, puis la remplit : 3 catégories, 6 étiquettes, 25 articles, 37 liens entre articles et étiquettes, 54 commentaires. Elle demande confirmation, et la réponse par défaut est non. Voir [la fiche 2](formations/02-fixtures.md).
+**La seconde commande vide la base**, commentaires compris, puis la remplit : 3 catégories, 6 étiquettes, 25 articles, 37 liens entre articles et étiquettes, 52 commentaires. Elle demande confirmation, et la réponse par défaut est non. Voir [la fiche 2](formations/02-fixtures.md).
 
 ## Inspecter la base
 

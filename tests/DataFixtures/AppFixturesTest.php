@@ -71,7 +71,16 @@ class AppFixturesTest extends KernelTestCase
         }
         $this->assertSame(3, $maxTags);
         $this->assertSame(5, $maxComments);
-        $this->assertNotEmpty($this->entityManager->getRepository(Comment::class)->findAll());
+        $this->assertSame(52, $this->entityManager->getRepository(Comment::class)->count([]));
+    }
+
+    public function testScheduledArticleHasNoComment(): void
+    {
+        // Personne n'a pu commenter un article qui n'est pas encore visible.
+        $article = $this->entityManager->getRepository(Article::class)->findOneBy(['slug' => 'un-article-programme']);
+
+        $this->assertNotNull($article);
+        $this->assertCount(0, $article->getComments());
     }
 
     public function testEverySlugMatchesItsTitle(): void
