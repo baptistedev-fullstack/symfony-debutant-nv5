@@ -16,7 +16,7 @@ L'**intégration continue**, ou CI, vérifie automatiquement chaque changement s
 
 ## Ce qui a changé depuis Debutant-Nv4
 
-Le job `quality` est identique. Dans le job `docker`, les étapes propres à la soirée laissent la place à celles du blog :
+Le job `quality` est identique, sauf l'étape « Repérer le cache Composer », qui [ne masque plus un échec](#le-détail-du-cache). Dans le job `docker`, les étapes propres à la soirée laissent la place à celles du blog :
 
 | Étape | Debutant-Nv4 | Ici | Pourquoi |
 |---|---|---|---|
@@ -140,10 +140,14 @@ Télécharger les paquets à chaque exécution serait lent. Trois morceaux coop�
 ```yaml
 - name: Repérer le cache Composer
   id: composer-cache
-  run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+  run: |
+    dir=$(composer config cache-files-dir)
+    echo "dir=$dir" >> "$GITHUB_OUTPUT"
 ```
 
 La commande demande à Composer où est son cache, et l'écrit dans `$GITHUB_OUTPUT`, le fichier spécial qui transmet une valeur aux étapes suivantes. L'`id` permet de la relire avec `steps.composer-cache.outputs.dir`.
+
+Les deux lignes sont nécessaires. Écrite en une seule, `echo "dir=$(composer ...)"`, l'étape rendrait le résultat d'`echo`, qui réussit toujours, même si Composer échoue. Avec une affectation seule, l'échec de Composer est celui de la ligne, et l'étape s'arrête.
 
 ```yaml
 key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
