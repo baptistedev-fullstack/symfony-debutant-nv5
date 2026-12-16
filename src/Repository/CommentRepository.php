@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Comment;
+use App\Entity\Article;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -16,28 +17,32 @@ class CommentRepository extends ServiceEntityRepository
         parent::__construct($registry, Comment::class);
     }
 
-//    /**
-//     * @return Comment[] Returns an array of Comment objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('c.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * Nombre de commentaires de chaque article, en une seule requête.
+     *
+     * @param list<Article> $articles
+     *
+     * @return array<int, int> id d'article => nombre (0 si aucun)
+     */
+    public function countByArticle(array $articles): array
+    {
+        if ([] === $articles) {
+            return [];
+        }
 
-//    public function findOneBySomeField($value): ?Comment
-//    {
-//        return $this->createQueryBuilder('c')
-//            ->andWhere('c.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+        $rows = $this->createQueryBuilder('c')
+            ->select('IDENTITY(c.article) AS articleId', 'COUNT(c.id) AS total')
+            ->where('c.article IN (:articles)')
+            ->setParameter('articles', $articles)
+            ->groupBy('c.article')
+            ->getQuery()
+            ->getArrayResult();
+
+        $counts = array_fill_keys(array_map(static fn (Article $article) => $article->getId(), $articles), 0);
+        foreach ($rows as $row) {
+            $counts[(int) $row['articleId']] = (int) $row['total'];
+        }
+
+        return $counts;
+    }
 }

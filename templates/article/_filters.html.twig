@@ -1,0 +1,33 @@
+{# Formulaire GET sans champ « page » : changer un filtre ramène à la page 1. #}
+<form method="get" action="{{ path('app_article_index') }}" class="filters">
+    <div class="field">
+        <label for="filter-q">Recherche</label>
+        <input type="search" id="filter-q" name="q" value="{{ filters.q ?? '' }}" maxlength="100">
+    </div>
+    <div class="field">
+        <label for="filter-categorie">Catégorie</label>
+        <select id="filter-categorie" name="categorie">
+            <option value="">Toutes les catégories</option>
+            {% for category in categories %}
+                <option value="{{ category.slug }}"{{ filters.categorie is defined and filters.categorie == category.slug ? ' selected' }}>{{ category.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="filter-etiquette">Étiquette</label>
+        <select id="filter-etiquette" name="etiquette">
+            <option value="">Toutes les étiquettes</option>
+            {% for tag in tags %}
+                <option value="{{ tag.slug }}"{{ filters.etiquette is defined and filters.etiquette == tag.slug ? ' selected' }}>{{ tag.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="field">
+        <label for="filter-depuis">Publiés depuis le</label>
+        <input type="date" id="filter-depuis" name="depuis" value="{{ filters.depuis ?? '' }}">
+    </div>
+    <button type="submit">Filtrer</button>
+    {% if filters is not empty %}
+        <p><a href="{{ path('app_article_index') }}">Tout afficher</a></p>
+    {% endif %}
+</form>

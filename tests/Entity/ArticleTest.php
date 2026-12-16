@@ -47,14 +47,14 @@ class ArticleTest extends KernelTestCase
     public function testCommentsAreSortedFromOldestToNewestThenById(): void
     {
         $article = $this->createArticle('Un article');
-        $this->persistAndFlush(new Comment($article, 'Zoé', 'Troisième.', new DatePoint('2026-02-02 10:00 UTC')));
+        $this->persistAndFlush(new Comment($article, 'Zoé', 'Deuxième.', new DatePoint('2026-02-02 10:00 UTC')));
         $this->persistAndFlush(new Comment($article, 'Léo', 'Premier.', new DatePoint('2026-02-01 10:00 UTC')));
-        $this->persistAndFlush(new Comment($article, 'Mia', 'Deuxième ex æquo.', new DatePoint('2026-02-02 10:00 UTC')));
+        $this->persistAndFlush(new Comment($article, 'Mia', 'Troisième ex æquo.', new DatePoint('2026-02-02 10:00 UTC')));
         $this->entityManager->clear();
 
         $reloaded = $this->entityManager->find(Article::class, $article->getId());
 
-        $this->assertSame(['Premier.', 'Troisième.', 'Deuxième ex æquo.'], array_map(static fn (Comment $comment) => $comment->getContent(), $reloaded->getComments()->toArray()));
+        $this->assertSame(['Premier.', 'Deuxième.', 'Troisième ex æquo.'], array_map(static fn (Comment $comment) => $comment->getContent(), $reloaded->getComments()->toArray()));
     }
 
     public function testSlugIsUniqueInTheDatabase(): void
