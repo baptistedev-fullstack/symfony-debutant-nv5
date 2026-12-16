@@ -9,7 +9,7 @@ use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 
 /**
- * Tous les champs texte (TextType et ses enfants : email, téléphone) et les
+ * Tous les champs texte (TextType et ses types enfants) et les
  * zones de texte refusent les saisies altérées. Seule la zone de texte
  * accepte les retours à la ligne et les tabulations.
  */

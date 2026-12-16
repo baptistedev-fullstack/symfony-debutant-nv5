@@ -20,7 +20,7 @@
 
 {% block form_errors -%}
     {%- if errors|length > 0 -%}
-        {# Le formulaire entier (jeton expiré, aucune inscription trouvée…) est annoncé tout de suite. #}
+        {# Le formulaire entier (jeton expiré, formulaire invalide…) est annoncé tout de suite. #}
         <ul class="form-errors"{% if form.parent is null %} role="alert"{% endif %}>
             {%- for error in errors -%}
                 <li id="{{ id ~ '_error' ~ loop.index }}"><span class="error-label">Erreur :</span> {{ error.message }}</li>

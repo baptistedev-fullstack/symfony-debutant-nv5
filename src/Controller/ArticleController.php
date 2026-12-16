@@ -87,9 +87,9 @@ final class ArticleController extends AbstractController
         ]);
     }
 
-    // Le slug est limité à ses caractères possibles : un octet mal formé (%E9) donne 404 sans
+    // Le slug est limité à ses caractères possibles et à la taille de la colonne (170) : un octet mal formé (%E9) donne 404 sans
     // interroger la base, que PostgreSQL refuserait avec une erreur 500.
-    #[Route('/article/{slug}', name: 'app_article_show', requirements: ['slug' => '[a-z0-9-]+'], methods: ['GET', 'POST'])]
+    #[Route('/article/{slug}', name: 'app_article_show', requirements: ['slug' => '[a-z0-9-]{1,170}'], methods: ['GET', 'POST'])]
     public function show(
         Request $request,
         EntityManagerInterface $manager,

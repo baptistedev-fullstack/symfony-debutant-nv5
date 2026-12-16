@@ -146,6 +146,7 @@ final class ArticleShowTest extends WebTestCase
         $this->assertSelectorTextContains('body', $message);
         // Les commentaires existants restent listés.
         $this->assertSelectorTextContains('#commentaires', 'Déjà là.');
+        $this->assertCount(1, $this->client->getCrawler()->filter('#commentaires .comment'));
         $this->assertSame(1, static::getContainer()->get(EntityManagerInterface::class)->getRepository(Comment::class)->count([]));
     }
 

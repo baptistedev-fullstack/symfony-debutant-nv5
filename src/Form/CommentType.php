@@ -18,7 +18,7 @@ class CommentType extends AbstractType
             ->add('author', null, [
                 'label' => 'Nom',
                 'required' => true,
-                'attr' => ['maxlength' => 50],
+                'attr' => ['maxlength' => 50, 'autocomplete' => 'name'],
                 'invalid_message' => PlainTextTransformer::MESSAGE,
             ])
             ->add('content', TextareaType::class, [
