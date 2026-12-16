@@ -78,7 +78,7 @@ foreach (array_values($words) as $index => $word) {
 }
 ```
 
-Chaque mot devient une condition, et toutes doivent être vraies. `projet ete` trouve donc un article où les deux mots sont présents, dans n'importe quel ordre.
+Chaque mot devient une condition, et toutes doivent être vraies. `projet ete` trouve donc un article où les deux mots sont présents, dans n'importe quel ordre. Les mots sont séparés par une espace, une tabulation ou un signe de ponctuation : la normalisation en fait toujours une espace.
 
 Dans un `LIKE`, `%` veut dire « n'importe quel texte » et `_` « n'importe quel caractère ». Un visiteur qui tape `%` obtiendrait tout. Ici, la normalisation a déjà retiré ces signes : il ne reste que des lettres et des chiffres.
 
@@ -86,7 +86,7 @@ Deux cas à part :
 
 | Recherche | Après normalisation | Résultat |
 |---|---|---|
-| Des espaces seulement | Testé avant : c'est une recherche vide | Pas de filtre, 24 articles |
+| Des espaces ou des tabulations seulement | Testé avant : c'est une recherche vide | Pas de filtre, 24 articles |
 | `!!!` | Aucun mot | Rien, grâce à la condition `1 = 0` |
 
 Sans cette condition, `!!!` n'ajouterait aucun filtre et afficherait tous les articles, comme si la recherche avait réussi.

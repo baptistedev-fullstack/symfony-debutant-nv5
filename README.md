@@ -61,7 +61,7 @@ La liste accepte cinq paramètres, qui se combinent :
 | `categorie` | `/?categorie=symfony` | Les articles d'une catégorie | Une catégorie inconnue |
 | `etiquette` | `/?etiquette=doctrine` | Les articles qui portent une étiquette | Une étiquette inconnue |
 | `depuis` | `/?depuis=2026-03-01` | Les articles publiés à partir de ce jour, à minuit à Paris | Une date impossible, ou avant l'an 2000 |
-| `q` | `/?q=ete` | Les articles dont le titre ou le résumé contient tous ces mots, sans tenir compte des accents ni des majuscules | Plus de 100 caractères, ou un caractère de contrôle |
+| `q` | `/?q=ete` | Les articles dont le titre ou le résumé contient tous ces mots, sans tenir compte des accents ni des majuscules | Plus de 100 caractères, ou un caractère de contrôle autre que la tabulation |
 
 Les données d'exemple contiennent 3 catégories, 6 étiquettes, 54 commentaires et 25 articles. La liste en annonce 24 : le dernier est programmé pour le 1er janvier 2035, et reste introuvable jusque-là.
 

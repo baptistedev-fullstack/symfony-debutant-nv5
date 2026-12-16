@@ -148,6 +148,45 @@ final class ArticleListTest extends WebTestCase
         $this->assertResponseStatusCodeSame(404);
     }
 
+    public function testListShowsTheParisDate(): void
+    {
+        // 23 h 30 UTC : déjà le 2 février à Paris.
+        $this->createArticle('Tard le soir', '2026-02-01 23:30 UTC');
+
+        $this->get('/');
+
+        $this->assertSelectorTextSame('article time', '02/02/2026');
+        $this->assertSelectorExists('article time[datetime="2026-02-02"]');
+    }
+
+    public function testDateFieldStartsInTheYear2000(): void
+    {
+        // Même borne que le contrôleur : le navigateur n'envoie pas une date qui donnerait une 404.
+        $this->assertSame('2000-01-01', $this->get('/')->filter('input[name="depuis"]')->attr('min'));
+        $this->assertResponseIsSuccessful();
+
+        $this->get('/?depuis=2000-01-01');
+        $this->assertResponseIsSuccessful();
+    }
+
+    public function testTabSeparatesTheWordsOfTheSearch(): void
+    {
+        // Un tableur ou un document collé dans le champ peut contenir une tabulation.
+        $this->createArticle('Banane et abricot');
+        $this->createArticle('Kiwi seul');
+
+        $this->get('/?q=abricot%09banane');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['Banane et abricot'], $this->titles());
+
+        $this->get('/?q=a%09b');
+        $this->assertResponseIsSuccessful();
+        $this->assertSame(['Banane et abricot'], $this->titles());
+
+        $this->get('/?q=%09');
+        $this->assertSelectorTextSame('[data-total]', '2 articles');
+    }
+
     public function testEmptyFiltersAreIgnored(): void
     {
         $this->createArticle('Un');

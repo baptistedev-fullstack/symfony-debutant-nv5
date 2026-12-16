@@ -48,7 +48,8 @@ final class ArticleController extends AbstractController
         #[MapQueryParameter('depuis')]
         #[MapDateTime(format: '!Y-m-d')]
         ?\DateTimeImmutable $day = null,
-        #[MapQueryParameter('q', options: ['regexp' => '/^\P{Cc}{0,100}$/Du'])]
+        // Aucun caractère de contrôle, sauf la tabulation : un texte collé peut en contenir, et elle sépare les mots comme une espace.
+        #[MapQueryParameter('q', options: ['regexp' => '/^[\t\P{Cc}]{0,100}$/Du'])]
         string $query = '',
     ): Response {
         // Les menus portent déjà toutes les catégories et étiquettes : on y retrouve le slug sans requête de plus.

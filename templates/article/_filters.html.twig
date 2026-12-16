@@ -24,7 +24,7 @@
     </div>
     <div class="field">
         <label for="filter-depuis">Publiés depuis le</label>
-        <input type="date" id="filter-depuis" name="depuis" value="{{ filters.depuis ?? '' }}">
+        <input type="date" id="filter-depuis" name="depuis" min="2000-01-01" value="{{ filters.depuis ?? '' }}">
     </div>
     <button type="submit">Filtrer</button>
     {% if filters is not empty %}

@@ -50,13 +50,14 @@ Le navigateur envoie **tous** les champs, même vides : `/?q=&categorie=&etiquet
 ### Un texte : `#[MapQueryParameter]`
 
 ```php
-#[MapQueryParameter('q', options: ['regexp' => '/^\P{Cc}{0,100}$/Du'])]
+#[MapQueryParameter('q', options: ['regexp' => '/^[\t\P{Cc}]{0,100}$/Du'])]
 string $query = '',
 ```
 
 Le premier argument donne le nom du paramètre dans l'adresse, quand il diffère de celui de la variable. L'option `regexp` refuse ce qui ne correspond pas, avec une 404. L'expression se lit ainsi :
 
 - `\P{Cc}` : tout caractère sauf les caractères de contrôle, dont l'octet nul.
+- `[\t...]` : la tabulation, qui est un caractère de contrôle, est acceptée quand même. Un texte collé depuis un tableur en contient, et la recherche la traite comme une espace : `/?q=a%09b` cherche `a` et `b`.
 - `{0,100}` : de 0 à 100 caractères, comme le `maxlength` du champ.
 - `D` : `$` désigne la vraie fin du texte, pas la place avant un retour à la ligne final.
 - `u` : le texte est lu en UTF-8. S'il est mal encodé, l'expression échoue, donc 404.
@@ -169,7 +170,7 @@ if ('' !== $rawDay && (null === $day || (int) $day->format('Y') < 2000)) {
 }
 ```
 
-En clair : quelque chose a été fourni, mais aucune date n'en est sortie. La limite à l'an 2000 répond à un autre écart entre les bases : PostgreSQL refuse l'année 0 avec `date/time field value out of range`, ce qui ferait une 500. Aucun article n'étant plus ancien, une borne simple suffit.
+En clair : quelque chose a été fourni, mais aucune date n'en est sortie. La limite à l'an 2000 répond à un autre écart entre les bases : PostgreSQL refuse l'année 0 avec `date/time field value out of range`, ce qui ferait une 500. Aucun article n'étant plus ancien, une borne simple suffit. Le champ du formulaire porte la même, avec `min="2000-01-01"` : le navigateur prévient le visiteur avant l'envoi. Le contrôle du serveur reste nécessaire, parce qu'une adresse se modifie à la main.
 
 **`DatePoint` à la place de `\DateTimeImmutable`.** Le reste du projet utilise `DatePoint`, et on voudrait faire pareil ici. Essayé avec `?DatePoint $day`, `/?depuis=hier` donne une **500** : `DateMalformedStringException` au lieu d'une 404. `\DateTimeImmutable` reste donc le bon type pour une date qui vient de l'adresse.
 
