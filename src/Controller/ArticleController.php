@@ -113,7 +113,9 @@ final class ArticleController extends AbstractController
             $data = $form->getData();
             $manager->persist(new Comment($article, (string) $data->author, (string) $data->content, DatePoint::createFromInterface($clock->now())));
             $manager->flush();
-            $this->addFlash('success', 'Votre commentaire est publié.');
+            // Un type à part : article/show.html.twig l'affiche dans la section où mène la redirection,
+            // alors que base.html.twig affiche « success » en haut de la page, hors de l'écran ici.
+            $this->addFlash('comment_success', 'Votre commentaire est publié.');
 
             return $this->redirectToRoute('app_article_show', ['slug' => $article->getSlug(), '_fragment' => 'commentaires'], Response::HTTP_SEE_OTHER);
         }

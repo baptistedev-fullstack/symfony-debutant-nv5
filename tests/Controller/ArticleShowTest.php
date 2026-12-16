@@ -94,6 +94,18 @@ final class ArticleShowTest extends WebTestCase
         $this->assertFileExists(static::getContainer()->getParameter('kernel.project_dir').'/public/js/single-submit.js');
     }
 
+    public function testFormSendsBackToItsOwnHeading(): void
+    {
+        $this->createArticle('Mon article');
+
+        $crawler = $this->get('/article/mon-article');
+
+        // Après une erreur, le navigateur garde #commenter : il s'arrête sur le formulaire, pas en haut de la page.
+        $this->assertSame('#commenter', $crawler->filter('form[name="comment"]')->attr('action'));
+        $this->assertSame('Laisser un commentaire', trim($crawler->filter('#commenter')->text()));
+        $this->assertSelectorNotExists('.flash');
+    }
+
     public function testCommentsAreShownFromOldestToNewest(): void
     {
         $article = $this->createArticle('Mon article');
@@ -118,7 +130,9 @@ final class ArticleShowTest extends WebTestCase
         $this->assertResponseStatusCodeSame(303);
         $this->assertResponseHeaderSame('Location', '/article/mon-article#commentaires');
         $this->client->followRedirect();
-        $this->assertSelectorTextContains('.flash-success', 'Votre commentaire est publié.');
+        // Dans la section où mène la redirection, et nulle part ailleurs.
+        $this->assertSelectorTextSame('#commentaires .flash-success', 'Votre commentaire est publié.');
+        $this->assertSame(1, substr_count((string) $this->client->getResponse()->getContent(), 'Votre commentaire est publié.'));
         $this->assertSelectorTextContains('#commentaires', 'Léa Martin');
         $this->assertSelectorTextContains('#commentaires', 'Très clair, merci.');
         $this->assertSelectorTextContains('#commentaires time', '16/12/2026');
@@ -129,6 +143,10 @@ final class ArticleShowTest extends WebTestCase
         // Espaces des bords retirés, date prise sur l'horloge.
         $this->assertSame('Léa Martin', $comments[0]->getAuthor());
         $this->assertSame('2026-12-16', $comments[0]->getCreatedAt()->format('Y-m-d'));
+
+        // Le message ne revient pas au chargement suivant.
+        $this->get('/article/mon-article');
+        $this->assertSelectorNotExists('.flash');
     }
 
     /**
@@ -275,7 +293,8 @@ final class ArticleShowTest extends WebTestCase
     }
 
     /**
-     * Le profileur n'existe pas avec debug: false : ces tests comptent les requêtes avec un client en debug.
+     * Avec debug: false, le profileur existe, mais Doctrine n'enregistre pas ses requêtes : le compteur
+     * rendrait toujours 0. Ces tests comptent donc avec un client en debug.
      */
     private function useProfiler(): void
     {

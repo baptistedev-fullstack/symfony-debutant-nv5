@@ -99,7 +99,7 @@ Pour voir la suite, demandez une page 2 qui existe : `GET /?categorie=symfony&pa
 | 13 | [templates/article/_pagination.html.twig](../../templates/article/_pagination.html.twig) | `Page 2 sur 2`, et des liens qui gardent `categorie=symfony` |
 | 14 | [tests/Controller/ArticleListTest.php](../../tests/Controller/ArticleListTest.php) | `testPaginationKeepsTheFilters()` rejoue ce parcours sur SQLite |
 
-Suivez ensuite l'envoi d'un commentaire, `POST /article/{slug}` : `show()` dans le même contrôleur, [CommentType](../../src/Form/CommentType.php), [CommentData](../../src/Blog/CommentData.php), [Comment](../../src/Entity/Comment.php), puis la redirection 303 vers `#commentaires`. Vous connaissez chaque étape depuis le niveau 4.
+Suivez ensuite l'envoi d'un commentaire, `POST /article/{slug}` : `show()` dans le même contrôleur, [CommentType](../../src/Form/CommentType.php), [CommentData](../../src/Blog/CommentData.php), [Comment](../../src/Entity/Comment.php), puis la redirection 303 vers `#commentaires`, où [show.html.twig](../../templates/article/show.html.twig) affiche `Votre commentaire est publié.`. Après une erreur, l'`action` du formulaire, `#commenter`, ramène la page sur le formulaire. Dans les deux cas, le visiteur voit le message sans faire défiler la page. Vous connaissez les autres étapes depuis le niveau 4.
 
 ## Pour essayer
 

@@ -24,6 +24,10 @@
         {% set comment_count = article.comments|length %}
         <h2 id="commentaires-titre">{{ comment_count }} commentaire{{ comment_count > 1 ? 's' }}</h2>
 
+        {% for message in app.flashes('comment_success') %}
+            <p class="flash flash-success" role="status">{{ message }}</p>
+        {% endfor %}
+
         {% for comment in article.comments %}
             <div class="comment">
                 <p class="meta">
@@ -36,8 +40,9 @@
             <p>Aucun commentaire pour l'instant.</p>
         {% endfor %}
 
-        <h3>Laisser un commentaire</h3>
-        {{ form_start(form) }}
+        <h3 id="commenter">Laisser un commentaire</h3>
+        {# Après une erreur, la page revient sur ce titre, et non tout en haut. #}
+        {{ form_start(form, {action: '#commenter'}) }}
             {{ form_widget(form) }}
             <button type="submit">Publier</button>
         {{ form_end(form) }}

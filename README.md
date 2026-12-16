@@ -73,7 +73,7 @@ Les règles de saisie d'un commentaire :
 | Commentaire | Obligatoire, 1000 caractères au plus | `Écrivez un commentaire.` ou `Le commentaire ne doit pas dépasser 1000 caractères.` |
 | Les deux | Pas de caractère de contrôle ni de texte mal encodé | `Ce champ contient des caractères non autorisés.` |
 
-Un commentaire refusé réaffiche la page avec un statut 422, et les valeurs valides restent en place. Un commentaire accepté est publié tout de suite.
+Un commentaire refusé réaffiche la page avec un statut 422, au niveau du formulaire, et les valeurs valides restent en place. Un commentaire accepté est publié tout de suite, et la page s'ouvre sur les commentaires, avec la confirmation.
 
 ## Limites connues
 
