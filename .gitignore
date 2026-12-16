@@ -16,5 +16,7 @@
 /.phpunit.cache/
 ###< phpunit/phpunit ###
 
-/config/secrets/**/*.decrypt.private.php
 .DS_Store
+
+# Toujours en dernière ligne : ignore toutes les clés de déchiffrement.
+/config/secrets/**/*.decrypt.private.php

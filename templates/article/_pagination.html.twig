@@ -1,0 +1,18 @@
+{# Les filtres actifs sont repris dans chaque lien ; la page 1 n'a pas de paramètre « page ». #}
+{% set last = page.pageCount %}
+{% if last > 1 %}
+    <nav aria-label="Pages" class="pagination">
+        <p data-page-summary>Page {{ page.number }} sur {{ last }}</p>
+        <ul>
+            {% for number in 1..last %}
+                <li>
+                    {% if number == page.number %}
+                        <a href="{{ path('app_article_index', filters|merge(number > 1 ? {page: number} : {})) }}" aria-current="page">{{ number }}</a>
+                    {% else %}
+                        <a href="{{ path('app_article_index', filters|merge(number > 1 ? {page: number} : {})) }}"{{ number == page.number + 1 ? ' rel="next"' : (number == page.number - 1 ? ' rel="prev"') }}>{{ number }}</a>
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    </nav>
+{% endif %}

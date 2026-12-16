@@ -1,0 +1,35 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Articles - Mini-blog{% endblock %}
+
+{% block body %}
+    <h1>Articles</h1>
+
+    {{ include('article/_filters.html.twig') }}
+
+    <p data-total>{{ page.total }} article{{ page.total > 1 ? 's' }}</p>
+
+    {% for article in page.articles %}
+        <article>
+            <h2><a href="{{ path('app_article_show', {slug: article.slug}) }}">{{ article.title }}</a></h2>
+            <p>{{ article.summary }}</p>
+            <p class="meta">
+                <time datetime="{{ article.publishedAt|date('Y-m-d', 'Europe/Paris') }}">{{ article.publishedAt|date('d/m/Y', 'Europe/Paris') }}</time>
+                · {{ article.category.name }}
+                {% set comment_count = comment_counts[article.id] %}
+                · {{ comment_count }} commentaire{{ comment_count > 1 ? 's' }}
+            </p>
+            {% if article.tags|length > 0 %}
+                <ul class="tags">
+                    {% for tag in article.tags %}
+                        <li>{{ tag.name }}</li>
+                    {% endfor %}
+                </ul>
+            {% endif %}
+        </article>
+    {% else %}
+        <p>Aucun article ne correspond.</p>
+    {% endfor %}
+
+    {{ include('article/_pagination.html.twig') }}
+{% endblock %}
