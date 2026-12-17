@@ -2,14 +2,17 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\ErrorPagesTrait;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Twig\Environment;
 
 final class ErrorPageTest extends WebTestCase
 {
+    use ErrorPagesTrait;
+
     public function testNotFoundPageIsInFrench(): void
     {
-        $client = static::createClient(['debug' => false]);
+        $client = $this->createClientWithErrorPages();
 
         $crawler = $client->request('GET', '/cette-page-n-existe-pas');
 
@@ -22,7 +25,7 @@ final class ErrorPageTest extends WebTestCase
 
     public function testOtherErrorsAreInFrench(): void
     {
-        $client = static::createClient(['debug' => false]);
+        $client = $this->createClientWithErrorPages();
 
         $crawler = $client->request('POST', '/');
 

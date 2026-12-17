@@ -148,7 +148,7 @@ return $this->client->getProfile()->getCollector('db')->getQueryCount();
 
 ### Deux pièges de mesure
 
-**Un zéro qui ne prouve rien.** Les autres tests de pages créent leur client avec `['debug' => false]`, pour voir [les vraies pages d'erreur](07-pages-derreur.md). Avec ce réglage, le compteur rend toujours `0`, même pour une page qui lance 6 requêtes. Doctrine n'enregistre ses requêtes que si le mode debug est actif : son option `profiling` suit `kernel.debug`. Un test « cette page ne touche pas la base » passerait donc toujours. Les tests qui comptent utilisent un client en debug. Avant de croire un `0`, vérifiez que le compteur sait afficher autre chose.
+**Un zéro qui ne prouve rien.** Avec un client créé par `createClient(['debug' => false])`, le compteur rend toujours `0`, même pour une page qui lance 6 requêtes. Doctrine n'enregistre ses requêtes que si le mode debug est actif : son option `profiling` suit `kernel.debug`. Un test « cette page ne touche pas la base » passerait donc toujours. Tous les tests du projet gardent donc le mode debug, même ceux des [pages d'erreur](07-pages-derreur.md). Avant de croire un `0`, vérifiez que le compteur sait afficher autre chose.
 
 **La première requête compte trop.** Elle inclut les `CREATE TABLE` de la préparation du test, parce que le client et le test partagent alors le même noyau. Le test lance donc une première requête « à blanc », et mesure à partir de la deuxième.
 
