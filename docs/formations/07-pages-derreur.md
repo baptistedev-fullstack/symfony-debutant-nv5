@@ -89,10 +89,10 @@ Elle n'affiche ni message technique ni numéro d'erreur. Symfony donne pourtant 
 
 ### Tester une page d'erreur
 
-Les tests tournent avec le mode debug actif, donc avec la page de debug. Il faut le couper :
+Les tests tournent avec le mode debug actif, donc avec la page de debug. [ErrorPagesTrait](../../tests/ErrorPagesTrait.php) demande à Symfony, pour chaque requête, la page destinée aux visiteurs :
 
 ```php
-$client = static::createClient(['debug' => false]);
+$client = $this->createClientWithErrorPages();
 $crawler = $client->request('GET', '/cette-page-n-existe-pas');
 
 $this->assertResponseStatusCodeSame(404);
@@ -103,7 +103,7 @@ Pour la page générale, il faut une erreur facile à provoquer. `testOtherError
 
 Aucune adresse ne provoque une 500 sur demande, et c'est heureux. Le troisième test rend donc le template directement, avec une exception qui contient `secret technique`, et vérifie que ce texte n'apparaît pas.
 
-Couper le mode debug a un effet sur la mesure des requêtes : voir [la fiche 3](03-probleme-n-plus-un.md#deux-pièges-de-mesure).
+**Le piège de `['debug' => false]`.** `createClient(['debug' => false])` montre aussi les vraies pages d'erreur, et c'est plus court. Mais sans le mode debug, Symfony ne vérifie plus si vos fichiers ont changé : il garde les templates et les routes déjà compilés dans `var/cache/test/`. Vous cassez un template, et le test reste vert, car il lit l'ancienne version. La CI ne le montre pas : elle part toujours d'un cache vide. Ce réglage fausse aussi la mesure des requêtes : voir [la fiche 3](03-probleme-n-plus-un.md#deux-pièges-de-mesure).
 
 ### Chasser les 500 sur la vraie base
 
@@ -131,4 +131,5 @@ Vérifie aussi les templates d'erreur. C'est précieux : personne ne les ouvre a
 - Aucune adresse, même absurde, ne doit donner une 500.
 - `templates/bundles/TwigBundle/Exception/` remplace les pages de Symfony ; `/_error/404` les montre en `dev`.
 - Une page d'erreur générale ne doit dépendre de rien, et ne rien révéler.
-- Un test de page d'erreur demande `['debug' => false]`.
+- Un test de page d'erreur garde le mode debug et demande la page des visiteurs. Avec `['debug' => false]`, il pourrait lire un ancien template.
+- Cassez le code exprès : un test qui reste vert ne protège rien.

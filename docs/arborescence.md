@@ -149,6 +149,7 @@ Pour les fichiers communs à tous les projets, voir [la fiche du premier niveau]
 | [bootstrap.php](../tests/bootstrap.php) | Le démarrage des tests et la lecture des `.env` | Recette |
 | [ResetDatabaseTrait.php](../tests/ResetDatabaseTrait.php) | La remise à zéro du schéma avant chaque test | Repris de Debutant-Nv3 |
 | [BlogTrait.php](../tests/BlogTrait.php) | La création d'articles, de catégories et d'étiquettes pour les tests | Écrit |
+| [ErrorPagesTrait.php](../tests/ErrorPagesTrait.php) | Un client qui montre les pages d'erreur des visiteurs | Écrit |
 | [verifier-postgresql.sh](../tests/verifier-postgresql.sh) | Les contrôles du site contre PostgreSQL. PHPUnit ne le lance pas | Écrit |
 | [KernelTest.php](../tests/KernelTest.php) | Les dates relues en UTC, quel que soit le fuseau de PHP | Écrit |
 | [Config/DatabaseConfigTest.php](../tests/Config/DatabaseConfigTest.php) | Le garde-fou : SQLite en test, `serverVersion` égal à l'image | Repris de Debutant-Nv3 |

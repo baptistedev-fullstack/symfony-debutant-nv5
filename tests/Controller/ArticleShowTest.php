@@ -5,6 +5,7 @@ namespace App\Tests\Controller;
 use App\Entity\Article;
 use App\Entity\Comment;
 use App\Tests\BlogTrait;
+use App\Tests\ErrorPagesTrait;
 use App\Tests\ResetDatabaseTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -18,6 +19,7 @@ final class ArticleShowTest extends WebTestCase
 {
     use BlogTrait;
     use ClockSensitiveTrait;
+    use ErrorPagesTrait;
     use ResetDatabaseTrait;
 
     private KernelBrowser $client;
@@ -25,8 +27,7 @@ final class ArticleShowTest extends WebTestCase
     protected function setUp(): void
     {
         static::mockTime('2026-12-16');
-        // debug: false pour obtenir les vraies pages d'erreur, comme en production.
-        $this->client = static::createClient(['debug' => false]);
+        $this->client = $this->createClientWithErrorPages();
         $this->resetDatabase();
     }
 
@@ -259,9 +260,8 @@ final class ArticleShowTest extends WebTestCase
 
     public function testMalformedSlugIsNotFoundWithoutTouchingTheDatabase(): void
     {
-        $this->useProfiler();
         $this->createArticle('Un article');
-        // Requête à blanc : le noyau redémarre ensuite, et le profil ne contient plus les requêtes de la préparation.
+        // Requête à blanc : Symfony remet ensuite ses services à zéro, et le profil ne contient plus les requêtes de la préparation.
         $this->client->request('GET', '/');
 
         foreach (['/article/%E9', '/article/Abc', '/article/a%00b'] as $url) {
@@ -276,7 +276,6 @@ final class ArticleShowTest extends WebTestCase
 
     public function testQueryCountDoesNotDependOnTheNumberOfComments(): void
     {
-        $this->useProfiler();
         $article = $this->createArticle('Mon article', tags: [$this->createTag('Docker'), $this->createTag('Tests')]);
         $this->addComments($article->getId(), 1);
         // Première requête à blanc : elle compte aussi la création du schéma.
@@ -290,17 +289,6 @@ final class ArticleShowTest extends WebTestCase
         // L'article avec sa catégorie et ses étiquettes, puis les commentaires.
         $this->assertSame(2, $withTen);
         $this->assertSame(10, $this->client->getCrawler()->filter('#commentaires .comment')->count());
-    }
-
-    /**
-     * Avec debug: false, le profileur existe, mais Doctrine n'enregistre pas ses requêtes : le compteur
-     * rendrait toujours 0. Ces tests comptent donc avec un client en debug.
-     */
-    private function useProfiler(): void
-    {
-        static::ensureKernelShutdown();
-        $this->client = static::createClient();
-        $this->resetDatabase();
     }
 
     private function get(string $url): Crawler

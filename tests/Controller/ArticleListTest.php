@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Comment;
 use App\Tests\BlogTrait;
+use App\Tests\ErrorPagesTrait;
 use App\Tests\ResetDatabaseTrait;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -17,6 +18,7 @@ final class ArticleListTest extends WebTestCase
 {
     use BlogTrait;
     use ClockSensitiveTrait;
+    use ErrorPagesTrait;
     use ResetDatabaseTrait;
 
     private KernelBrowser $client;
@@ -24,8 +26,7 @@ final class ArticleListTest extends WebTestCase
     protected function setUp(): void
     {
         static::mockTime('2026-12-16');
-        // debug: false pour obtenir les vraies pages d'erreur, comme en production.
-        $this->client = static::createClient(['debug' => false]);
+        $this->client = $this->createClientWithErrorPages();
         $this->resetDatabase();
     }
 
