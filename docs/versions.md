@@ -19,6 +19,8 @@ La CI demande PHP `8.5` : elle reçoit la dernière version disponible de cette 
 
 **Un paquet du système n'a pas de version figée : `linux-libc-dev`.** Il vient de l'image de base et contient des fichiers du noyau Linux, utiles à la compilation. Des failles y ont été corrigées après la construction de cette image. Le `Dockerfile` installe donc la version la plus récente, celle du jour de la construction. La ligne est à retirer quand une image de base plus récente contient la correction.
 
+**Des failles connues restent dans l'image de PostgreSQL.** Relevé du 2 janvier 2027, avec Trivy : des failles graves y sont signalées, alors que c'est la version la plus récente de cette image. Pour PostgreSQL, presque toutes viennent de `gosu`, un petit outil qui ne sert qu'au démarrage. Il faut attendre que leurs auteurs publient une image corrigée, puis la mettre à jour ici.
+
 ### PostgreSQL : un numéro majeur seulement
 
 L'image s'écrit `postgres:${POSTGRES_VERSION:-16}-alpine` : la version **16**, sauf si la variable `POSTGRES_VERSION` en donne une autre. Le tag `16-alpine` désigne la dernière version corrective de la branche 16 au moment du téléchargement, `16.13` lors de l'écriture de ce document. Contrairement à PHP, on ne fige pas le correctif : la recette Flex de Doctrine écrit l'image ainsi, et un correctif de PostgreSQL ne change pas le SQL accepté.
@@ -33,7 +35,7 @@ Le numéro `16` apparaît à trois endroits, qui doivent rester d'accord :
 
 [tests/Config/DatabaseConfigTest.php](../tests/Config/DatabaseConfigTest.php) vérifie que `.env` et l'image donnent le même numéro, et le test de la documentation vérifie la ligne PostgreSQL du tableau ci-dessus. La [fiche sur la connexion](https://github.com/baptistedev-fullstack/symfony-debutant-nv3/blob/main/docs/formations/02-connexion-et-postgresql.md#serverversion--pourquoi-le-donner) de Debutant-Nv3 explique à quoi sert `serverVersion`.
 
-Les paquets Symfony n'ont pas tous le même numéro de correctif, par exemple `symfony/asset` et `symfony/console` ci-dessous. C'est normal : un composant sans changement ne reçoit pas de nouvelle version. La commande `php bin/console about` donne la version du framework.
+Les paquets Symfony n'ont pas tous le même numéro de correctif, par exemple `symfony/runtime` et `symfony/console` ci-dessous. C'est normal : un composant sans changement ne reçoit pas de nouvelle version. La commande `php bin/console about` donne la version du framework.
 
 ## Paquets de production (`require`)
 
@@ -42,19 +44,19 @@ Les paquets Symfony n'ont pas tous le même numéro de correctif, par exemple `s
 | `doctrine/doctrine-bundle` | 3.4.2 | L'intégration de Doctrine dans Symfony : connexion, configuration, commandes `doctrine:*` |
 | `doctrine/doctrine-migrations-bundle` | 4.0.1 | Les migrations et les commandes `doctrine:migrations:*` |
 | `doctrine/orm` | 3.8.0 | L'ORM : entités, relations, `EntityManager`, dépôts, QueryBuilder et `Paginator` |
-| `symfony/asset` | v8.2.2 | La fonction `asset()`, qui donne l'URL de la feuille de style et du script |
-| `symfony/clock` | v8.2.0 | L'horloge injectée, que les tests peuvent arrêter à une date choisie |
-| `symfony/console` | v8.2.2 | Les commandes `bin/console` |
-| `symfony/dotenv` | v8.2.2 | La lecture des fichiers `.env` |
+| `symfony/asset` | v8.2.3 | La fonction `asset()`, qui donne l'URL de la feuille de style et du script |
+| `symfony/clock` | v8.2.3 | L'horloge injectée, que les tests peuvent arrêter à une date choisie |
+| `symfony/console` | v8.2.3 | Les commandes `bin/console` |
+| `symfony/dotenv` | v8.2.3 | La lecture des fichiers `.env` |
 | `symfony/flex` | v2.12.0 | Le plugin Composer qui applique les recettes |
-| `symfony/form` | v8.2.2 | Le formulaire des commentaires |
-| `symfony/framework-bundle` | v8.2.2 | Le cœur de Symfony : Kernel, contrôleurs, configuration |
+| `symfony/form` | v8.2.3 | Le formulaire des commentaires |
+| `symfony/framework-bundle` | v8.2.3 | Le cœur de Symfony : Kernel, contrôleurs, configuration |
 | `symfony/runtime` | v8.2.1 | Le démarrage de l'application depuis `public/index.php` |
 | `symfony/security-csrf` | v8.2.0 | Le jeton CSRF du formulaire des commentaires |
-| `symfony/string` | v8.2.2 | Les slugs, et la normalisation du texte de recherche |
-| `symfony/twig-bundle` | v8.2.1 | L'intégration de Twig |
-| `symfony/validator` | v8.2.2 | Les contraintes `#[Assert\...]` de l'objet de saisie |
-| `symfony/yaml` | v8.2.2 | La lecture des fichiers YAML et `lint:yaml` |
+| `symfony/string` | v8.2.3 | Les slugs, et la normalisation du texte de recherche |
+| `symfony/twig-bundle` | v8.2.3 | L'intégration de Twig |
+| `symfony/validator` | v8.2.3 | Les contraintes `#[Assert\...]` de l'objet de saisie |
+| `symfony/yaml` | v8.2.3 | La lecture des fichiers YAML et `lint:yaml` |
 
 `composer.json` exige aussi deux extensions de PHP, `ext-ctype` et `ext-iconv`, présentes dans l'image Docker. Les _property hooks_ demandent PHP 8.4, et la fonction écrite dans l'attribut `#[MapEntity]` PHP 8.5.
 
@@ -87,12 +89,12 @@ Un paquet est absent volontairement : `symfony/expression-language`. `#[MapEntit
 | Paquet | Version | Rôle |
 |---|---|---|
 | `doctrine/doctrine-fixtures-bundle` | 4.3.1 | Les données d'exemple et la commande `doctrine:fixtures:load`, qui **vide la base** avant de la remplir |
-| `phpunit/phpunit` | 13.5.3 | Le lancement des tests |
-| `symfony/browser-kit` | v8.2.2 | Le navigateur simulé des tests fonctionnels |
-| `symfony/css-selector` | v8.2.1 | Les sélecteurs CSS dans les assertions |
+| `phpunit/phpunit` | 13.5.7 | Le lancement des tests |
+| `symfony/browser-kit` | v8.2.3 | Le navigateur simulé des tests fonctionnels |
+| `symfony/css-selector` | v8.2.3 | Les sélecteurs CSS dans les assertions |
 | `symfony/maker-bundle` | 1.68.0 | Les commandes `make:*` qui génèrent du code |
 | `symfony/stopwatch` | v8.2.0 | La mesure des durées |
-| `symfony/web-profiler-bundle` | v8.2.2 | La barre de debug et le Profiler |
+| `symfony/web-profiler-bundle` | v8.2.3 | La barre de debug et le Profiler |
 
 Une installation avec `composer install --no-dev` n'en contient aucun.
 
